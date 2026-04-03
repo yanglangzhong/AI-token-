@@ -1,0 +1,1 @@
+TypeScript是JavaScript的超集。TypeScript添加了类型系统，可以帮助你在编译时发现错误。TypeScript是由微软开发的。TypeScript代码最终会被编译成JavaScript代码。TypeScript是JavaScript的超集，它添加了类型注解和其他高级特性。

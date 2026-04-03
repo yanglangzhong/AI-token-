@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Output Auditor - 多模型对比</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      width: 650px;
+      min-height: 600px;
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .benchmark-container {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #1f2937;
+    }
+    .query-section {
+      margin-bottom: 24px;
+    }
+    .query-input {
+      width: 100%;
+      min-height: 80px;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      resize: vertical;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    .query-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .model-selection {
+      margin-bottom: 24px;
+    }
+    .model-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .model-option {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .model-option:hover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    .model-option.selected {
+      border-color: #3b82f6;
+      background: #dbeafe;
+    }
+    .model-checkbox {
+      width: 18px;
+      height: 18px;
+      margin-right: 10px;
+      accent-color: #3b82f6;
+    }
+    .model-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    .results-section {
+      display: none;
+    }
+    .results-section.active {
+      display: block;
+    }
+    .winner-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .winner-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+    .winner-model {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1f2937;
+    }
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .results-table th,
+    .results-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .results-table th {
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .results-table td {
+      font-size: 13px;
+      color: #1f2937;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .rank-1 { background: #fbbf24; color: #1f2937; }
+    .rank-2 { background: #9ca3af; color: white; }
+    .rank-3 { background: #cd7f32; color: white; }
+    .rank-default { background: #e5e7eb; color: #374151; }
+    .score-high { color: #10b981; font-weight: 600; }
+    .score-medium { color: #f59e0b; font-weight: 600; }
+    .score-low { color: #ef4444; font-weight: 600; }
+    .back-btn {
+      width: 100%;
+      padding: 12px;
+      background: #6b7280;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <div class="benchmark-container">
+    <div class="header">
+      <h1>🎯 多模型对比</h1>
+    </div>
+
+    <div id="inputSection">
+      <div class="query-section">
+        <label class="model-label" for="queryInput">输入要测试的问题</label>
+        <textarea 
+          id="queryInput" 
+          class="query-input" 
+          placeholder="例如：Python列表去重有哪些方法？"
+        ></textarea>
+      </div>
+
+      <div class="model-selection">
+        <span class="model-label">选择要对比的模型</span>
+        <div class="model-grid" id="modelGrid">
+          <label class="model-option" data-model="gpt-4">
+            <input type="checkbox" class="model-checkbox" value="gpt-4" checked>
+            <span class="model-name">GPT-4</span>
+          </label>
+          <label class="model-option" data-model="claude-3">
+            <input type="checkbox" class="model-checkbox" value="claude-3" checked>
+            <span class="model-name">Claude 3</span>
+          </label>
+          <label class="model-option" data-model="kimi">
+            <input type="checkbox" class="model-checkbox" value="kimi">
+            <span class="model-name">Kimi</span>
+          </label>
+          <label class="model-option" data-model="deepseek">
+            <input type="checkbox" class="model-checkbox" value="deepseek">
+            <span class="model-name">DeepSeek</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" id="backBtn">返回</button>
+        <button class="btn btn-primary" id="startBenchmark">开始对比</button>
+      </div>
+    </div>
+
+    <div id="resultsSection" class="results-section">
+      <div class="winner-banner" id="winnerBanner">
+        <div class="winner-title">🏆 综合得分最高</div>
+        <div class="winner-model" id="winnerModel">GPT-4</div>
+      </div>
+
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">排名</th>
+            <th>模型</th>
+            <th style="width:80px;">Token</th>
+            <th style="width:80px;">效率分</th>
+            <th style="width:80px;">废话率</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTableBody">
+        </tbody>
+      </table>
+
+      <button class="back-btn" id="backToInput">重新测试</button>
+    </div>
+  </div>
+
+  <script src="benchmark.js"></script>
+</body>
+</html>

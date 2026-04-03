@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "AI Output Auditor",
+  "version": "0.2.0",
+  "description": "检测 AI 输出内容的 token 效率，识别废话和冗余，多模型对比评测",
+  "permissions": ["storage", "tabs", "activeTab"],
+  "optional_permissions": ["history", "alarms"],
+  "host_permissions": [
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://www.kimi.com/*",
+    "https://kimi.moonshot.cn/*",
+    "https://chat.moonshot.cn/*",
+    "https://*.deepseek.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://www.kimi.com/*",
+        "https://kimi.moonshot.cn/*",
+        "https://chat.moonshot.cn/*",
+        "https://*.deepseek.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

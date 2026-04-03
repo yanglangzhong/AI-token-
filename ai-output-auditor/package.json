@@ -1,0 +1,48 @@
+{
+  "name": "ai-output-auditor",
+  "version": "0.2.0",
+  "description": "检测 AI 输出内容的 token 效率，识别废话和冗余，支持多模型对比和使用习惯统计",
+  "main": "dist/sdk/index.js",
+  "types": "dist/sdk/index.d.ts",
+  "bin": {
+    "ai-auditor": "dist/cli/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc && npm run build:extension",
+    "build:extension": "node build-extension.js",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "watch": "tsc -w",
+    "dev": "npm run watch",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "ai",
+    "token",
+    "efficiency",
+    "auditor",
+    "chatgpt",
+    "claude",
+    "kimi",
+    "deepseek",
+    "benchmark",
+    "dashboard",
+    "optimization"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.15.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/ai-output-auditor.git"
+  }
+}

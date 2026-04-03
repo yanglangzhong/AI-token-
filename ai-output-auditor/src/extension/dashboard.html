@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Output Auditor - 仪表盘</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      width: 600px;
+      min-height: 700px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .dashboard-container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #1f2937;
+    }
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+    }
+    .view-btn {
+      padding: 6px 12px;
+      border: 1px solid #d1d5db;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .view-btn:hover {
+      background: #f3f4f6;
+    }
+    .view-btn.active {
+      background: #3b82f6;
+      color: white;
+      border-color: #3b82f6;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1f2937;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+    .charts-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .chart-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+    .hotspots-section, .suggestions-section {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+    .hotspot-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .hotspot-item:last-child {
+      border-bottom: none;
+    }
+    .hotspot-type {
+      font-size: 13px;
+      color: #374151;
+    }
+    .hotspot-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ef4444;
+    }
+    .suggestion-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .export-btn {
+      background: #10b981;
+      color: white;
+    }
+    .export-btn:hover {
+      background: #059669;
+    }
+    .clear-btn {
+      background: #ef4444;
+      color: white;
+    }
+    .clear-btn:hover {
+      background: #dc2626;
+    }
+    .back-btn {
+      background: #6b7280;
+      color: white;
+    }
+    .back-btn:hover {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <div class="header">
+      <h1>📊 AI 使用效率仪表盘</h1>
+      <div class="view-toggle">
+        <button class="view-btn active" data-view="week">周视图</button>
+        <button class="view-btn" data-view="month">月视图</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="totalConversations">0</div>
+        <div class="stat-label">本周对话</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="savedTokens">0</div>
+        <div class="stat-label">节省 Token</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="avgScore">0</div>
+        <div class="stat-label">平均效率</div>
+      </div>
+    </div>
+
+    <div class="charts-section">
+      <div class="chart-card">
+        <div class="chart-title">效率趋势</div>
+        <div id="trendChart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Token 构成</div>
+        <div id="tokenChart"></div>
+      </div>
+    </div>
+
+    <div class="charts-section">
+      <div class="chart-card">
+        <div class="chart-title">模型使用分布</div>
+        <div id="modelChart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">问题类型分布</div>
+        <div id="intentChart"></div>
+      </div>
+    </div>
+
+    <div class="hotspots-section">
+      <div class="section-title">🔥 本周浪费热点</div>
+      <div id="hotspotsList"></div>
+    </div>
+
+    <div class="suggestions-section">
+      <div class="section-title">💡 智能建议</div>
+      <div class="suggestion-box" id="suggestionBox">
+        暂无数据，开始使用 AI 对话后会生成个性化建议。
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn back-btn" id="backBtn">返回</button>
+      <button class="action-btn export-btn" id="exportBtn">导出数据</button>
+      <button class="action-btn clear-btn" id="clearBtn">清除数据</button>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

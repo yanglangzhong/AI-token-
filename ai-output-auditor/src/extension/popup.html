@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Output Auditor</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      width: 320px;
+      padding: 20px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 12px 0;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+    .status {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #166534;
+      margin-bottom: 16px;
+    }
+    .status.inactive {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+      color: #6b7280;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    .divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>
+    🤖
+    <span>AI Output Auditor</span>
+  </h1>
+  <p class="subtitle">检测 AI 输出内容的 token 效率，识别废话和冗余。</p>
+  
+  <div class="status inactive" id="status">
+    在 ChatGPT、Claude、Kimi 等页面上会自动显示评分徽章
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" id="dashboardBtn">
+      📊 打开仪表盘
+    </button>
+    <button class="btn btn-secondary" id="benchmarkBtn">
+      🎯 多模型对比
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" id="settingsBtn">
+      ⚙️ 设置
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
